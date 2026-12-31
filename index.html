@@ -1337,12 +1337,14 @@ run(v){const w=$('win'),z=window.U8T||1,fill=(s,d)=>{const e=s.querySelector(`pa
  const back=s=>{const coat=fill(s,'M3 26h26')||'#444',skin=fill(s,'M13 20h6')||fill(s,'M10 6h12')||'#a77',side=fill(s,'M24 26h5')||coat,cap=fill(s,'M9 3h14')||'#333',hair=fill(s,'M9 8h2v5')||cap,g=document.createElementNS('http://www.w3.org/2000/svg','g');
   g.innerHTML=R(9,3,14,4,cap)+R(9,7,14,1,cap)+R(10,8,12,9,hair)+R(11,17,10,2,hair)+R(12,19,8,5,skin)+R(8,23,16,3,coat)+R(3,26,26,8,coat)+R(15,25,1,9,side)+R(24,26,5,8,side);s.append(g)};
  const hand=s=>{const g=document.createElementNS('http://www.w3.org/2000/svg','g');g.innerHTML=R(26,17,4,11,fill(s,'M24 26h5')||'#444')+R(26,16,4,1,'#fbf8ee')+R(25,10,6,6,fill(s,'M10 6h12')||'#caa');g.style.cssText='transform-box:fill-box;transform-origin:50% 100%';s.append(g);return g};
- const an=[],A=(e,k,ms,o={})=>{const a=e.animate(k,{duration:ms*z,delay:(o.d||0)*z,easing:o.e||'linear',fill:'both'});a.pause();an.push(a);return a};
+ let was=null;const an=[],A=(e,k,ms,o={})=>{const a=e.animate(k,{duration:ms*z,delay:(o.d||0)*z,easing:o.e||'linear',fill:'both'});a.pause();an.push(a);return a};
  // kołysanie: jeden krok to uniesienie i lekki przechył, na przemian w lewo i w prawo
  const walk=(e,n,ms,d,h=6)=>{const k=[];for(let j=0;j<=n*2;j++)k.push({transform:`translateY(${j%2?-h:0}px) rotate(${j%2?((j>>1)%2?1.6:-1.6):0}deg)`,easing:'ease-in-out'});e.style.transformOrigin='50% 100%';return A(e,k,ms,{d})};
- LAB.wrap('draw',o=>function(){const last=()=>[...w.querySelectorAll('.now:not(.bye):not(.u9-o)')].pop(),p=last(),box=e=>e&&{l:e.offsetLeft,t:e.offsetTop,w:e.offsetWidth},pb=box(p),ph0=p&&p.innerHTML,qa=box(w.querySelector('.next.a')),qb=box(w.querySelector('.next.b')),r=o.apply(this,arguments),n=last();
+ LAB.wrap('draw',o=>function(){const last=()=>[...w.querySelectorAll('.now:not(.bye):not(.u9-o)')].pop(),p=last(),box=e=>e&&{l:e.offsetLeft,t:e.offsetTop,w:e.offsetWidth},pb=box(p),ph0=p&&p.innerHTML,qa=box(w.querySelector('.next.a')),qb=box(w.querySelector('.next.b')),w0=was,r=o.apply(this,arguments),n=last();was=lastWho;
   if(!n||!n.matches('.in')||off())return r;const bye=w.querySelector('.now.bye'),now=n;if(bye)bye.remove();
-  if(!pb||ph0==now.innerHTML)return r;an.splice(0).forEach(a=>{try{a.cancel()}catch(e){}});
+  // ta sama osoba zostaje przy okienku i zmienia tylko minę; w nową noc najpierw wychodzi, a wraca dopiero po chwili, bo stoi też w kolejce
+  const fresh=ph=='ask'&&!qa&&i==0,again=fresh&&w0!=='dad'&&w0!==null;
+  if(!pb||ph0==now.innerHTML||!fresh&&w0===lastWho)return r;an.splice(0).forEach(a=>{try{a.cancel()}catch(e){}});
   // odchodzi
   const c=document.createElement('div');c.className='now u9-o';c.innerHTML=ph0;w.insertBefore(c,now);const s=c.querySelector('svg'),dx=-(pb.l+pb.w+20),T=v=='B'||v=='D'||v=='A';let t0=0;
   if(T){const f=s.cloneNode(true);f.style.position='absolute';f.style.inset='0';back(s);c.prepend(f);A(f,[{transform:'scaleX(1)',opacity:1},{transform:'scaleX(.12)',opacity:1,offset:.99},{transform:'scaleX(.12)',opacity:0}],110,{e:'ease-in'});const tr=document.createElement('div');s.replaceWith(tr);tr.append(s);A(tr,[{transform:'scaleX(.12)',opacity:0},{transform:'scaleX(.12)',opacity:1,offset:.01},{transform:'scaleX(1)',opacity:1}],110,{d:110,e:'ease-out'});t0=200}
@@ -1352,7 +1354,7 @@ run(v){const w=$('win'),z=window.U8T||1,fill=(s,d)=>{const e=s.querySelector(`pa
    :v=='D'?A(c,[0,1,2,3,4,5].flatMap(j=>j?[{transform:`translateY(${(j-.35)*46-16}px)`,easing:'ease-in-out',offset:(j-.45)/5},{transform:`translateY(${j*54}px)`,easing:'ease-in-out',offset:j/5}]:[{transform:'none',easing:'ease-in-out',offset:0}]),1000,{d:t0}):A(c,[{transform:'none'},{transform:`translateX(${dx}px)`}],v=='A'?950:850,{d:t0,e:'cubic-bezier(.3,0,.75,.8)'});
   c.style.transformOrigin='50% 100%';if(v!='D')walk(s,v=='B'?5:4,v=='B'?1150:v=='A'?950:850,t0);end.onfinish=()=>c.remove();
   // podchodzi: ten sam krok, tempo i kołysanie co u odchodzącego; cała kolejka rusza razem
-  const K=950,E='cubic-bezier(.3,0,.75,.8)',EI='cubic-bezier(.25,.2,.7,1)',nb=box(now),night=ph=='ask',q=night&&qa,d=v=='B'?t0+520:v=='E'||v=='C'?t0+60:t0+130,W=w.clientWidth+10,ns=now.querySelector('svg'),done=a=>a.target.cancel();
+  const K=950,E='cubic-bezier(.3,0,.75,.8)',EI='cubic-bezier(.25,.2,.7,1)',nb=box(now),night=ph=='ask',q=night&&qa,d=again?t0+(v=='B'?1150:v=='D'?1000:v=='A'?950:850)+250:v=='B'?t0+520:v=='E'||v=='C'?t0+60:t0+130,W=w.clientWidth+10,ns=now.querySelector('svg'),done=a=>a.target.cancel();
   const come=(e,from,dd)=>{if(!e)return;const s=e.querySelector('svg');e.style.transformOrigin='0 100%';A(e,[{transform:from},{transform:'none'}],K,{d:dd,e:EI}).onfinish=done;if(s)walk(s,4,K,dd,6).onfinish=done};
   const na=w.querySelector('.next.a'),nx=w.querySelector('.next.b');
   come(now,q?`translate(${qa.l-nb.l}px,0) scale(${qa.w/nb.w})`:`translateX(${W-nb.l}px)`,d);
